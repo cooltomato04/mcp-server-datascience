@@ -1,146 +1,191 @@
-# MCP Server for Data Exploration
+# 📊 mcp-server-ds
 
-MCP Server is a versatile tool designed for interactive data exploration.
+[![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
+[![FastMCP](https://img.shields.io/badge/FastMCP-2.x-orange.svg)](https://gofastmcp.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![HTTP Streaming](https://img.shields.io/badge/Transport-Streamable--HTTP-blueviolet.svg)](#)
 
-Your personal Data Scientist assistant, turning complex datasets into clear, actionable insights.
+An advanced, feature-rich **Model Context Protocol (MCP)** server built with **FastMCP** for data science exploration, automated machine learning (AutoML) pipelines, stateful preprocessing, and batch inference. It enables LLM agents to act as expert data scientists—orchestrating complex analysis, building predictive models, and generating gorgeous interactive visualizations.
 
-<a href="https://glama.ai/mcp/servers/hwm8j9c422"><img width="380" height="200" src="https://glama.ai/mcp/servers/hwm8j9c422/badge" alt="mcp-server-data-exploration MCP server" /></a>
+---
 
-## 🚀 Try it Out
+## 🚀 Key Capabilities
 
-1. **Download Claude Desktop**
-   - Get it [here](https://claude.ai/download)
+*   ⚡ **Streamable HTTP Support**: Optimized for real-time high-throughput message transfers utilizing modern HTTP streaming.
+*   📋 **Markdown-to-DataFrame Ingestion**: Instantly parse and ingest raw data and markdown tables directly from agent memories or extracted document chunks.
+*   📊 **Exhaustive Automated EDA**: Perform programmatic data profiling, missingness detection, anomaly checks, cardinality sizing, and class imbalance calculations returning structured JSON results.
+*   📈 **Stunning Interactive Reports**: Dynamically generate standalone HTML reports with responsive **Plotly** visualizations, executive summaries, bulleted business insights, and data quality alerts.
+*   ⚙️ **Smart Preprocessing**: Run stateful pipeline preprocessing featuring smart outlier clipping based on EDA alerts, automatic feature filtering, label encoding, and stratified dataset splits.
+*   🧠 **Automated Model Sandbox**: Train and validate multi-model architectures (XGBoost, LightGBM, Random Forest, Support Vector Machines, and standard Linear/Logistic Regressions) with built-in 5-fold cross-validation and standard scaling.
+*   ⚖️ **Quality Gate & Model Comparison**: Programmatically contrast metrics, flag overfitting using variance analysis between cross-validation and test scores, and register optimal model binaries.
+*   🔮 **Ultimate Batch Inference**: Perform fast inference with auto-correcting and auto-repairing parsers for malformed JSON lines, handling unknown category values gracefully and providing confidence margins.
 
-2. **Install and Set Up**
-   - On macOS, run the following command in your terminal:
-   ```bash
-   python setup.py
-   ```
+---
 
-3. **Load Templates and Tools**
-   - Once the server is running, wait for the prompt template and tools to load in Claude Desktop.
+## 🗺️ Machine Learning Workflow
 
-4. **Start Exploring**
-   - Select the explore-data prompt template from MCP
-   - Begin your conversation by providing the required inputs:
-     - `csv_path`: Local path to the CSV file
-     - `topic`: The topic of exploration (e.g., "Weather patterns in New York" or "Housing prices in California")
+The diagram below illustrates how an LLM agent uses this server's stateful tool suite to conduct end-to-end data analysis and model training:
 
-## Examples
+```mermaid
+graph TD
+    A[Raw Markdown Table / CSV] -->|load_csv_from_markdown_table| B[(Stateful Pandas DF)]
+    B -->|analyze_dataset_full| C[Programmatic JSON EDA Report]
+    C -->|Identify Quality Issues & Target| D[intelligent_core_preprocessing]
+    D -->|Stateful Outlier Clipping & Splits| E[X_train, y_train, X_test, y_test]
+    E -->|train_and_evaluate_model| F[Train Sandbox: XGBoost, RF, SVM, etc.]
+    F -->|cross_val_score & metrics| G[Model Candidates & Metrics]
+    G -->|compare_models_and_select_best| H{Quality Gate: Overfitting Check}
+    H -->|Selects Best F1 / RMSE| I[Register Optimal Model Bundle]
+    I -->|make_prediction| J[Robust Batch Predictions + Confidence Range]
+    
+    B -->|generate_analysis_report_with_viz| K[Beautiful Interactive HTML Report]
+    style K fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style J fill:#fff3cd,stroke:#ffc107,stroke-width:2px
+```
 
-These are examples of how you can use MCP Server to explore data without any human intervention.
+---
 
-### Case 1: California Real Estate Listing Prices
-- Kaggle Dataset: [USA Real Estate Dataset](https://www.kaggle.com/datasets/ahmedshahriarsakib/usa-real-estate-dataset)
-- Size: 2,226,382 entries (178.9 MB)
-- Topic: Housing price trends in California
+## 🛠️ FastMCP Tool Reference Guide
 
-[![Watch the video](https://img.youtube.com/vi/RQZbeuaH9Ys/hqdefault.jpg)](https://www.youtube.com/watch?v=RQZbeuaH9Ys)
-- [Data Exploration Summary](https://claude.site/artifacts/058a1593-7a14-40df-bf09-28b8c4531137)
+The server exposes 7 powerful tools. All dataframes, encodings, and model paths are kept statefully in memory or disk for pipeline continuity.
 
-### Case 2: Weather in London
-- Kaggle Dataset: [2M+ Daily Weather History UK](https://www.kaggle.com/datasets/jakewright/2m-daily-weather-history-uk/data)
-- Size: 2,836,186 entries (169.3 MB)
-- Topic: Weather in London
-- Report: [View Report](https://claude.site/artifacts/601ea9c1-a00e-472e-9271-3efafb8edede)
-- Graphs:
-  - [London Temperature Trends](https://claude.site/artifacts/9a25bc1e-d0cf-498a-833c-5179547ee268)
-<img width="1622" alt="Screenshot 2024-12-09 at 12 48 56 AM" src="https://github.com/user-attachments/assets/9e70fe97-8af7-4221-b1e7-00197c88bb47">
+### 1. Data Ingestion & Loading
+*   **Tool**: `load_csv_from_markdown_table`
+*   **Purpose**: Parses markdown tables or plain lists (often generated by document extractors) and loads them into a stateful Pandas DataFrame.
+*   **Parameters**:
+    *   `markdown_text` (string or array of strings): The raw markdown table with `|` delimiters.
+    *   `df_name` (optional string): Custom variable name to register in memory (e.g., `churn_data`).
+*   **Key Logic**: Auto-detects and converts datetime formats and outputs a rich summary including shape, memory footprint, completeness ratio, and column profiles.
 
-  - [Temperature-Humidity Relationship by Season](https://claude.site/artifacts/32a3371c-698d-48e3-b94e-f7e88ce8093d)
-<img width="1623" alt="Screenshot 2024-12-09 at 12 47 54 AM" src="https://github.com/user-attachments/assets/f4ac60a8-30e3-4b10-b296-ba412c2922fa">
+### 2. Statistical Exploratory Data Analysis
+*   **Tool**: `analyze_dataset_full`
+*   **Purpose**: Performs exhaustive statistical profiling of a loaded dataset.
+*   **Parameters**:
+    *   `df_name` (string): The registered DataFrame variable.
+    *   `target_column` (optional string): Target label to evaluate for class balance.
+*   **Output**: A highly structured JSON document detailing numeric and categorical statistics, outlier rates, cardinality, and data quality suggestions.
 
-  - [Wind Direction Pattern by Season](https://claude.site/artifacts/32a3371c-698d-48e3-b94e-f7e88ce8093d)
-<img width="1622" alt="Screenshot 2024-12-09 at 12 47 00 AM" src="https://github.com/user-attachments/assets/2db01054-f948-4d2e-ba39-8de8fa59f83d">
+### 3. Standalone Interactive Visual Reports
+*   **Tool**: `generate_analysis_report_with_viz`
+*   **Purpose**: Combines statistical outcomes and visual specifications into a gorgeous standalone HTML business report.
+*   **Parameters**:
+    *   `df_name` (string): The registered DataFrame.
+    *   `chart_specs` (JSON array string): Definitions for the on-the-fly charts. Supports: `scatter`, `bar`, `line`, `histogram`, `box`, `heatmap` (correlation matrix), and `pie`.
+    *   `executive_summary`, `key_insights`, `recommendations`, `data_quality_issues`, `technical_notes` (strings).
+*   **Output**: Renders an interactive report with modern styling, smooth glassmorphism layers, and real-time Plotly charts.
 
-## 📦 Components
+### 4. Smart Pipeline Preprocessing
+*   **Tool**: `intelligent_core_preprocessing`
+*   **Purpose**: Standardizes raw datasets for training by handling noise, outliers, and category mappings.
+*   **Parameters**:
+    *   `df_name` (string): Target DataFrame.
+    *   `target_column` (string): Target feature.
+    *   `drop_columns` (optional list of strings): Unused/noise features (e.g., ID, name).
+    *   `test_size` (float, default `0.2`): Validation split ratio.
+    *   `random_state` (integer, default `42`): Reproducibility seed.
+    *   `eda_results` (optional JSON string): Results from `analyze_dataset_full`.
+*   **Key Logic**: Performs **Smart Outlier Clipping**—only modifying columns flagged with high outliers in EDA. Automatically runs stateful label encoding on string categories, stateful target encoding, splits datasets, and stores references.
 
-### Prompts
-- **explore-data**: Tailored for data exploration tasks
+### 5. Multi-Model Sandbox Training
+*   **Tool**: `train_and_evaluate_model`
+*   **Purpose**: Trains a machine learning model, generates metrics, and serializes the bundle.
+*   **Parameters**:
+    *   `model_name` (string): The architecture to compile. Options: `Logistic Regression`, `Random Forest Classifier`, `XGBoost`, `Support Vector Machines (SVM)`, `Linear Regression`, `Random Forest Regressor`, `Gradient Boosting Regressor (LightGBM)`.
+    *   `X_train_name`, `X_test_name`, `y_train_name`, `y_test_name` (strings): In-memory split references.
+    *   `df_name` (string): Identifier for output model naming.
+    *   `task_type` (string, default `classification`): Target task (`classification` or `regression`).
+*   **Key Logic**: Automates StandardScaler application for distance/gradient models, performs a **5-Fold Cross-Validation** to calculate baseline stability, trains the predictor, computes test set performance, and serializes the complete model + scaler + feature list bundle into `saved_models/`.
 
-### Tools
-1. **load-csv**
-   - Function: Loads a CSV file into a DataFrame
-   - Arguments:
-     - `csv_path` (string, required): Path to the CSV file
-     - `df_name` (string, optional): Name for the DataFrame. Defaults to df_1, df_2, etc., if not provided
+### 6. Automated Model Registry & Overfitting Guard
+*   **Tool**: `compare_models_and_select_best`
+*   **Purpose**: Compares sandbox evaluations to select and register the optimum candidate.
+*   **Parameters**:
+    *   `iteration_results` (list of JSON strings): Dynamic outputs returned by training.
+    *   `task_type` (string, default `classification`): Task classification.
+*   **Key Logic**: prioritizes high weighted F1-score for classification (addressing class imbalances) and lowest RMSE for regression. Runs a **variance check** between cross-validation scores and test scores. If variance exceeds `15%`, it issues an overfitting alert. Stores the winning configuration path statefully.
 
-2. **run-script**
-   - Function: Executes a Python script
-   - Arguments:
-     - `script` (string, required): The script to execute
+### 7. Ultimate Batch Inference
+*   **Tool**: `make_prediction`
+*   **Purpose**: Deploys the selected model bundle for batch predictions.
+*   **Parameters**:
+    *   `model_path` (string): Absolute path to the serialized `.pkl` joblib model bundle.
+    *   `input_data` (string): JSON input (single object, JSON array, or newline-delimited JSON Lines).
+*   **Key Logic**: Employs an auto-repairing parser that wraps and joins raw JSON Lines (`}\n{`) into valid arrays. Aligns features, restores categorical label encoders (gracefully defaulting unknown values to `0`), runs model estimators, and formats predictions:
+    *   **Classification**: Returns string category outputs alongside probabilities/confidence rates.
+    *   **Regression**: Computes estimates along with error ranges based on MAE/RMSE margins, enforcing non-negativity boundaries where applicable.
 
-## ⚙️ Modifying the Server
+---
 
-### Claude Desktop Configurations
-- macOS: `~/Library/Application\ Support/Claude/claude_desktop_config.json`
-- Windows: `%APPDATA%/Claude/claude_desktop_config.json`
+## ⚙️ Installation and Setup
 
-### Development (Unpublished Servers)
+Ensure you have **Python 3.10+** installed on your host system.
+
+### 1. Initialize environment
+Create a Python virtual environment to isolate library dependencies:
+```bash
+# Create a virtual environment named .venv
+python3 -m venv .venv
+
+# Activate the virtual environment
+source .venv/bin/activate
+```
+
+### 2. Install dependencies in editable mode
+Using the virtual environment, install the packages defined in `pyproject.toml`:
+```bash
+pip install -e .
+```
+
+### 3. Running the Server Locally
+To start the FastMCP server in streaming HTTP transport mode locally:
+```bash
+# Runs the registered entry point
+mcp-server-ds
+```
+
+Alternatively, launch the module explicitly:
+```bash
+PYTHONPATH=src python3 -m mcp_server_ds
+```
+
+---
+
+## 🔌 Connecting to MCP Clients
+
+To allow LLM client applications to use these tools, add the server to your settings configuration block.
+
+> [!TIP]
+> Always execute the server directly using your virtual environment's isolated Python binary. This ensures that all dependencies are loaded successfully without relying on system python libraries.
+
+### Cursor / Claude Desktop Integration
+
+Add the following block to your `mcpServers` configuration file (e.g., `claude_desktop_config.json` or Cursor's MCP settings panel):
+
 ```json
-"mcpServers": {
-  "mcp-server-ds": {
-    "command": "uv",
-    "args": [
-      "--directory",
-      "/Users/username/src/mcp-server-ds",
-      "run",
-      "mcp-server-ds"
-    ]
+{
+  "mcpServers": {
+    "mcp-server-ds": {
+      "command": "/absolute/path/to/your/project/.venv/bin/python3",
+      "args": [
+        "-m",
+        "mcp_server_ds"
+      ],
+      "env": {
+        "PYTHONPATH": "/absolute/path/to/your/project/src"
+      }
+    }
   }
 }
 ```
 
-### Published Servers
-```json
-"mcpServers": {
-  "mcp-server-ds": {
-    "command": "uvx",
-    "args": [
-      "mcp-server-ds"
-    ]
-  }
-}
-```
+Replace `/absolute/path/to/your/project` with the actual path where this repository is located on your local disk.
 
-## 🛠️ Development
-
-### Building and Publishing
-1. **Sync Dependencies**
-   ```bash
-   uv sync
-   ```
-
-2. **Build Distributions**
-   ```bash
-   uv build
-   ```
-   Generates source and wheel distributions in the dist/ directory.
-
-3. **Publish to PyPI**
-   ```bash
-   uv publish
-   ```
+---
 
 ## 🤝 Contributing
 
-Contributions are welcome! Whether you're fixing bugs, adding features, or improving documentation, your help makes this project better.
+Contributions to enhance the AutoML pipelines, stateful preprocessing, or HTML reporting layouts are welcome! Please ensure that any new tool follows the FastMCP decorator standard and that unit tests are provided under `src/mcp_server_ds/test_client.py` or equivalent suites.
 
-### Reporting Issues
-If you encounter bugs or have suggestions, open an issue in the issues section. Include:
-- Steps to reproduce (if applicable)
-- Expected vs. actual behavior
-- Screenshots or error logs (if relevant)
+## 📄 License
 
-## 📜 License
-
-This project is licensed under the MIT License.
-See the LICENSE file for details.
-
-## 💬 Get in Touch
-
-Questions? Feedback? Open an issue or reach out to the maintainers. Let's make this project awesome together!
-
-## About
-
-This is an open source project run by [ReadingPlus.AI LLC](https://readingplus.ai). and open to contributions from the entire community.
+This project is licensed under the [MIT License](LICENSE) - see the file for details.

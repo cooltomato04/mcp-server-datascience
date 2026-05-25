@@ -1,9 +1,9 @@
+
+
 from . import server
-import asyncio
 
 def main():
     """Main entry point for the package."""
-    asyncio.run(server.main())
+    server.mcp.run(transport="streamable-http",host="127.0.0.1", port=8000)  
 
-# Optionally expose other important items at package level
 __all__ = ['main', 'server']
